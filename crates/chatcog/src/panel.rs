@@ -166,6 +166,12 @@ fn rectangulo(x: f64, y: f64, ancho: f64, alto: f64) -> Rect {
 /// A quién se avisa una caída de un proceso del navegador, con su tipo («ProcessFailed …»).
 pub(crate) type AlFallar = Rc<dyn Fn(&str)>;
 
+/// Lo que se espera para volver a preguntarle a la página: la vigésima parte de lo que lleva, entre 20 y 100 ms. Con
+/// 100 ms fijos, una operación corta esperaba de más hasta un sexto de lo que tarda.
+fn entre_consultas(lleva: Duration) -> Duration {
+    (lleva / 20).clamp(Duration::from_millis(20), Duration::from_millis(100))
+}
+
 /// How the program wants its browser.
 pub struct BrowserOptions {
     /// The browser's own folder: its profiles, sessions and cache.
@@ -1010,6 +1016,7 @@ impl Panel {
             return Err(Error::from_request(codigo.as_deref(), r));
         }
         let consultar = llamada("consultar", &id, objeto);
+        let desde = Instant::now();
         loop {
             let crudo = ejecutar(&consultar).await?;
             let estado = json::parse(&crudo)
@@ -1033,7 +1040,7 @@ impl Panel {
             if resta.is_zero() {
                 return Err(vencida);
             }
-            sleep(resta.min(Duration::from_millis(100))).await?;
+            sleep(resta.min(entre_consultas(desde.elapsed()))).await?;
         }
     }
 
@@ -1755,6 +1762,13 @@ fn texto_de(v: Option<&Value>) -> Option<String> {
 #[cfg(test)]
 mod pruebas {
     use super::*;
+
+    #[test]
+    fn se_pregunta_seguido_al_principio_y_cada_100_ms_en_una_operacion_larga() {
+        let ms = |lleva| entre_consultas(Duration::from_millis(lleva)).as_millis();
+        assert_eq!([ms(0), ms(400), ms(1000)], [20, 20, 50]);
+        assert_eq!([ms(2000), ms(90_000)], [100, 100]);
+    }
 
     #[test]
     fn fuera_de_una_captura_la_descarga_sigue_como_en_el_navegador() {
