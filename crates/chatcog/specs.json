@@ -1,0 +1,606 @@
+{
+  "specs": {
+    "chatgpt": {
+      "adjuntos": {
+        "maximo": 20,
+        "rechaza": []
+      },
+      "binarios": {
+        "turno": "[data-turn-key]",
+        "descargas": [
+          {
+            "boton": "button[aria-label=\"Descargar archivo\"]"
+          }
+        ],
+        "dependeDelIdioma": [
+          "button[aria-label=\"Descargar archivo\"]"
+        ]
+      },
+      "newConversationUrl": "https://chatgpt.com/",
+      "escritura": "lineaParrafo",
+      "composer": {
+        "selector": "#prompt-textarea, div.ProseMirror[contenteditable=\"true\"]",
+        "kind": "contenteditable"
+      },
+      "submit": {
+        "kind": "click",
+        "selector": "form button[type=\"submit\"]"
+      },
+      "responseRoot": {
+        "selector": "main"
+      },
+      "assistantMessage": {
+        "selector": "[data-message-author-role=\"assistant\"], :has(> [data-conversation-role=\"assistant\"])",
+        "pick": "last",
+        "exclude": [
+          "[data-conversation-role=\"assistant\"]"
+        ]
+      },
+      "fallaDeCarga": "[data-dil-render-failed]",
+      "informeEnIframe": {
+        "turno": "section[data-testid^=\"conversation-turn-\"], body",
+        "iframe": "iframe[title=\"internal://deep-research\"], iframe[src*=\"web-sandbox.oaiusercontent.com\"]",
+        "frameUrl": "web-sandbox.oaiusercontent.com",
+        "contenido": "[class*=\"_reportPage_\"]"
+      },
+      "userMessage": {
+        "selector": "[data-message-author-role=\"user\"], [data-user-message-bubble=\"true\"]",
+        "pick": "first"
+      },
+      "completion": {
+        "kind": "element-gone",
+        "selector": "button[data-testid=\"stop-button\"]",
+        "quiescenceMs": 1500
+      },
+      "timeouts": {
+        "submitReadyMs": 8000,
+        "submitConfirmMs": 10000,
+        "emptyResponseMs": 90000
+      }
+    },
+    "glm": {
+      "adjuntos": {
+        "maximo": 10,
+        "rechaza": []
+      },
+      "newConversationUrl": "https://chat.z.ai/",
+      "escritura": "insertText",
+      "composer": {
+        "selector": "#chat-input",
+        "kind": "textarea"
+      },
+      "submit": {
+        "kind": "click",
+        "selector": "#send-message-button"
+      },
+      "responseRoot": {
+        "selector": "#messages-container"
+      },
+      "assistantMessage": {
+        "selector": ".chat-assistant .markdown-prose > .chat-markdown, .chat-assistant .markdown-prose:not(:has(> .chat-markdown))",
+        "pick": "last",
+        "exclude": [
+          ".thinking-chain-container"
+        ]
+      },
+      "completion": {
+        "kind": "element-gone",
+        "selector": "[aria-label=\"Stop\"]",
+        "quiescenceMs": 1200
+      },
+      "timeouts": {
+        "submitReadyMs": 8000,
+        "submitConfirmMs": 12000,
+        "emptyResponseMs": 120000
+      },
+      "modelLabel": {
+        "selector": "button.modelSelectorButton, button[aria-label=\"Select a model\"]"
+      },
+      "binarios": {
+        "turno": ".chat-assistant",
+        "descargas": [
+          {
+            "abrirAntes": "ul.not-prose > li button[aria-haspopup=\"menu\"]",
+            "boton": "[role=\"menu\"] [role=\"menuitem\"]:has(svg[data-icon=\"download-16\"])"
+          }
+        ]
+      }
+    },
+    "claude": {
+      "adjuntos": {
+        "maximo": 20,
+        "rechaza": []
+      },
+      "binarios": {
+        "turno": "[data-testid=\"transcript-row\"]",
+        "imagenes": "[data-testid=\"delivered-image-tile\"] img",
+        "descargas": [
+          {
+            "boton": "button[aria-label^=\"Descargar \"]"
+          }
+        ],
+        "dependeDelIdioma": [
+          "button[aria-label^=\"Descargar \"]"
+        ]
+      },
+      "newConversationUrl": "https://claude.ai/new",
+      "escritura": "pegado",
+      "composer": {
+        "selector": "div[data-testid=\"chat-input\"]",
+        "kind": "contenteditable"
+      },
+      "submit": {
+        "kind": "click",
+        "selector": "button[data-testid=\"chat-input-send\"], button[aria-label=\"Send message\"], button[aria-label=\"Enviar mensaje\"]"
+      },
+      "responseRoot": {
+        "selector": "main"
+      },
+      "assistantMessage": {
+        "selector": "[data-testid=\"assistant-message\"], div.font-claude-response",
+        "pick": "last",
+        "exclude": [
+          "[data-testid=\"TurnStatus\"]",
+          "[data-testid=\"message-actions\"]",
+          "[data-testid=\"paper-finch-chip\"]",
+          "[data-testid=\"file-card-stack\"]"
+        ]
+      },
+      "userMessage": {
+        "selector": "[data-testid=\"user-message\"]",
+        "pick": "first"
+      },
+      "completion": {
+        "kind": "element-gone",
+        "selector": "[data-is-streaming=\"true\"]",
+        "quiescenceMs": 1500
+      },
+      "timeouts": {
+        "submitReadyMs": 8000,
+        "submitConfirmMs": 10000,
+        "emptyResponseMs": 90000
+      },
+      "modelLabel": {
+        "selector": "button[data-testid=\"model-selector-dropdown\"]"
+      }
+    },
+    "gemini": {
+      "adjuntos": {
+        "maximo": 10,
+        "rechaza": []
+      },
+      "binarios": {
+        "turno": "model-response",
+        "descargas": [
+          {
+            "boton": "[data-test-id=\"download-generated-image-button\"] button"
+          }
+        ]
+      },
+      "newConversationUrl": "https://gemini.google.com/app",
+      "escritura": "insertText",
+      "composer": {
+        "selector": "div.ql-editor[role=\"textbox\"], div[aria-label=\"Ingresa una instrucción para Gemini\"]",
+        "kind": "contenteditable"
+      },
+      "submit": {
+        "kind": "click",
+        "selector": "button[aria-label=\"Enviar mensaje\"]"
+      },
+      "responseRoot": {
+        "selector": "infinite-scroller[data-test-id=\"chat-history-container\"]"
+      },
+      "assistantMessage": {
+        "selector": "structured-content-container.model-response-text, #extended-response-markdown-content",
+        "pick": "last",
+        "exclude": [
+          "[class*=\"thought\"]",
+          "sources-carousel-inline"
+        ]
+      },
+      "userMessage": {
+        "selector": "div.query-text",
+        "pick": "first"
+      },
+      "completion": {
+        "kind": "quiescence",
+        "quiescenceMs": 20000
+      },
+      "timeouts": {
+        "submitReadyMs": 8000,
+        "submitConfirmMs": 30000,
+        "emptyResponseMs": 90000,
+        "composerMs": 45000
+      },
+      "modelLabel": {
+        "selector": "div[data-test-id=\"logo-pill-label-container\"]"
+      }
+    },
+    "grok": {
+      "adjuntos": {
+        "maximo": 30,
+        "rechaza": []
+      },
+      "binarios": {
+        "turno": "[id^=\"response-\"]",
+        "imagenes": "[data-testid=\"generated-image-row\"] img",
+        "descargas": [
+          {
+            "boton": "button:has(use[href=\"#icon-xs-cloud-download\"]):not([data-testid=\"generated-image-row\"] button)"
+          }
+        ]
+      },
+      "newConversationUrl": "https://grok.com/",
+      "escritura": "lineaParrafo",
+      "composer": {
+        "selector": "div[aria-label=\"Ask Grok anything\"], div.ProseMirror[contenteditable=\"true\"]",
+        "kind": "contenteditable"
+      },
+      "submit": {
+        "kind": "click",
+        "selector": "button[data-testid=\"chat-submit\"]"
+      },
+      "responseRoot": {
+        "selector": "main"
+      },
+      "assistantMessage": {
+        "selector": "[data-testid=\"assistant-message\"] [data-response-markdown]",
+        "pick": "last",
+        "exclude": [
+          "[data-code-card] > div:not(:has(pre))"
+        ]
+      },
+      "completion": {
+        "kind": "quiescence",
+        "quiescenceMs": 20000
+      },
+      "timeouts": {
+        "submitReadyMs": 8000,
+        "submitConfirmMs": 30000,
+        "emptyResponseMs": 90000,
+        "composerMs": 45000
+      },
+      "modelLabel": {
+        "selector": "#model-select-trigger"
+      },
+      "userMessage": {
+        "selector": "[data-testid=\"user-message\"] span[id]",
+        "pick": "first"
+      }
+    },
+    "mistral": {
+      "adjuntos": {
+        "maximo": 8,
+        "rechaza": []
+      },
+      "newConversationUrl": "https://chat.mistral.ai/",
+      "escritura": "lineaParrafo",
+      "composer": {
+        "selector": "div.ProseMirror",
+        "kind": "contenteditable"
+      },
+      "submit": {
+        "kind": "click",
+        "selector": "button[type=\"submit\"].focus-ring, button[aria-label=\"Enviar\"]"
+      },
+      "responseRoot": {
+        "selector": "main"
+      },
+      "assistantMessage": {
+        "selector": "div.markdown-container-style.max-w-none",
+        "pick": "last"
+      },
+      "canvas": {
+        "mensaje": "[data-message-author-role=\"assistant\"]",
+        "abrir": "div.rounded-t-xl.border-b > button.cursor-pointer, button[aria-label=\"Abrir Canvas\"]",
+        "contenido": "#chat-side-panel .tiptap.ProseMirror, .tiptap.ProseMirror.markdown-editor",
+        "cerrar": "#chat-side-panel button[aria-label=\"Cerrar\"], .bg-subtle:has(.markdown-editor) > .shrink-0 button[aria-label=\"Cerrar\"]"
+      },
+      "completion": {
+        "kind": "quiescence",
+        "quiescenceMs": 20000
+      },
+      "timeouts": {
+        "submitReadyMs": 8000,
+        "submitConfirmMs": 30000,
+        "emptyResponseMs": 90000,
+        "composerMs": 45000
+      },
+      "modelLabel": {
+        "selector": "button[aria-label=\"Rápido\"]"
+      },
+      "userMessage": {
+        "selector": "[data-message-author-role=\"user\"] [dir=\"auto\"]",
+        "pick": "first"
+      }
+    },
+    "qwen": {
+      "adjuntos": {
+        "maximo": 5,
+        "rechaza": [],
+        "rechazaConBusqueda": [
+          "png",
+          "jpg",
+          "gif",
+          "webp"
+        ]
+      },
+      "newConversationUrl": "https://chat.qwen.ai/",
+      "escritura": "insertText",
+      "composer": {
+        "selector": "textarea.message-input-textarea",
+        "kind": "textarea"
+      },
+      "submit": {
+        "kind": "click",
+        "selector": "button.send-button, button[aria-label=\"Send\"], button[aria-label=\"Enviar\"]"
+      },
+      "responseRoot": {
+        "selector": "main"
+      },
+      "assistantMessage": {
+        "selector": "div.qwen-chat-message.qwen-chat-message-assistant",
+        "pick": "last",
+        "exclude": [
+          "div.qwen-chat-thinking-tool-status-card-wraper",
+          "div.overflow-guard > div.margin"
+        ]
+      },
+      "completion": {
+        "kind": "quiescence",
+        "quiescenceMs": 20000
+      },
+      "timeouts": {
+        "submitReadyMs": 8000,
+        "submitConfirmMs": 30000,
+        "emptyResponseMs": 90000,
+        "composerMs": 45000
+      },
+      "modelLabel": {
+        "selector": "div[aria-label=\"Select Model\"]"
+      }
+    },
+    "kimi": {
+      "adjuntos": {
+        "maximo": 10,
+        "rechaza": [
+          "webp"
+        ]
+      },
+      "newConversationUrl": "https://kimi.ai/",
+      "escritura": "pegado",
+      "composer": {
+        "selector": "div.chat-input-editor",
+        "kind": "contenteditable"
+      },
+      "submit": {
+        "kind": "key",
+        "key": "Enter"
+      },
+      "responseRoot": {
+        "selector": "main"
+      },
+      "assistantMessage": {
+        "selector": "div.chat-content-item.chat-content-item-assistant",
+        "pick": "last",
+        "exclude": [
+          "div.markdown-container.toolcall-content-text",
+          "div.segment-assistant-actions",
+          "div.toolcall-container"
+        ]
+      },
+      "completion": {
+        "kind": "quiescence",
+        "quiescenceMs": 20000
+      },
+      "timeouts": {
+        "submitReadyMs": 8000,
+        "submitConfirmMs": 30000,
+        "emptyResponseMs": 90000,
+        "composerMs": 45000
+      },
+      "archivos": {
+        "tarjeta": ".preview-card.card-hover-animate",
+        "titulo": ".title",
+        "iframe": "iframe[src*=\"kimink/embed\"]",
+        "contenido": ".kme-editor-content"
+      },
+      "userMessage": {
+        "selector": ".user-content__text",
+        "pick": "first"
+      }
+    },
+    "deepseek": {
+      "adjuntos": {
+        "maximo": 20,
+        "rechaza": []
+      },
+      "newConversationUrl": "https://chat.deepseek.com/sign_in",
+      "escritura": "insertText",
+      "composer": {
+        "selector": "textarea._27c9245.ds-scroll-area",
+        "kind": "textarea"
+      },
+      "submit": {
+        "kind": "click",
+        "selector": "div.ds-button.ds-button--primary"
+      },
+      "responseRoot": {
+        "selector": "main"
+      },
+      "assistantMessage": {
+        "selector": "div.ds-markdown.ds-assistant-message-main-content",
+        "pick": "last"
+      },
+      "completion": {
+        "kind": "quiescence",
+        "quiescenceMs": 20000
+      },
+      "timeouts": {
+        "submitReadyMs": 8000,
+        "submitConfirmMs": 30000,
+        "emptyResponseMs": 90000,
+        "composerMs": 45000
+      },
+      "limiteArchivoBytes": 90000
+    },
+    "perplexity": {
+      "adjuntos": {
+        "maximo": 0,
+        "rechaza": [],
+        "motivo": "weekly-upload-limit"
+      },
+      "binarios": {
+        "turno": "[data-workflow-items]",
+        "descargas": [
+          {
+            "abrirAntes": "button[aria-haspopup=\"menu\"][aria-label=\"Descargar\"]",
+            "boton": "[role=\"menuitem\"]",
+            "texto": "Descargar como imagen"
+          },
+          {
+            "abrirAntes": "button[aria-label=\"Opciones de artefacto\"]",
+            "boton": "[role=\"menuitem\"]",
+            "texto": "Descargar como Markdown"
+          },
+          {
+            "abrirAntes": "button[aria-label=\"Opciones de artefacto\"]",
+            "boton": "[role=\"menuitem\"]",
+            "texto": "Descargar como PDF"
+          }
+        ],
+        "dependeDelIdioma": [
+          "button[aria-haspopup=\"menu\"][aria-label=\"Descargar\"]",
+          "texto «Descargar como imagen»",
+          "button[aria-label=\"Opciones de artefacto\"]",
+          "textos «Descargar como Markdown» y «Descargar como PDF»"
+        ]
+      },
+      "newConversationUrl": "https://www.perplexity.ai/",
+      "escritura": "pegado",
+      "composer": {
+        "selector": "#ask-input, div[data-lexical-editor=\"true\"][role=\"textbox\"]",
+        "kind": "contenteditable"
+      },
+      "submit": {
+        "kind": "click",
+        "selector": "button[aria-label=\"Enviar\"], button[aria-label=\"Submit\"]"
+      },
+      "responseRoot": {
+        "selector": "main"
+      },
+      "assistantMessage": {
+        "selector": "div.prose",
+        "pick": "last"
+      },
+      "completion": {
+        "kind": "quiescence",
+        "quiescenceMs": 20000
+      },
+      "timeouts": {
+        "submitReadyMs": 8000,
+        "submitConfirmMs": 30000,
+        "emptyResponseMs": 90000
+      },
+      "userMessage": {
+        "selector": "[data-message-bubble=\"right\"]",
+        "pick": "first"
+      }
+    },
+    "muse": {
+      "adjuntos": {
+        "maximo": 30,
+        "rechaza": []
+      },
+      "binarios": {
+        "imagenes": "[data-testid=\"hatch-chat-attachment-presentation-image\"] img",
+        "descargas": [
+          {
+            "abrirAntes": "[data-testid^=\"hatch-chat-file-card-\"]",
+            "pasos": [
+              "[data-testid=\"hatch-file-editor-more-actions\"]"
+            ],
+            "boton": "[data-testid=\"hatch-file-editor-download\"]",
+            "cerrarDespues": "[data-testid=\"hatch-file-editor-close\"]"
+          }
+        ]
+      },
+      "nombre": "Muse",
+      "newConversationUrl": "https://muse.ai/",
+      "nuevaConversacion": {
+        "boton": "[data-testid=\"hatch-chat-compose\"]"
+      },
+      "escritura": "pegado",
+      "composer": {
+        "selector": "textarea[aria-label=Mensaje], textarea.text-text-primary.resize-none",
+        "kind": "textarea"
+      },
+      "submit": {
+        "kind": "click",
+        "selector": "button[data-pel-click=chat_send_message]"
+      },
+      "antesDeEnviar": {
+        "selector": "[data-hatch-avatar-interaction]",
+        "esperaMs": 3000
+      },
+      "responseRoot": {
+        "selector": "[data-hatch-vt-pane=chat-feed]"
+      },
+      "assistantMessage": {
+        "selector": "[data-message-role=assistant]",
+        "pick": "todosDesdeUsuario"
+      },
+      "userMessage": {
+        "selector": "[data-message-role=user]",
+        "pick": "last"
+      },
+      "completion": {
+        "kind": "quiescence",
+        "quiescenceMs": 4000
+      },
+      "timeouts": {
+        "submitReadyMs": 8000,
+        "submitConfirmMs": 30000,
+        "emptyResponseMs": 90000,
+        "composerMs": 45000
+      }
+    },
+    "minimax": {
+      "newConversationUrl": "https://agent.minimax.io/",
+      "escritura": "lineaParrafo",
+      "binarios": {
+        "turno": "[data-testid=\"message-item\"]",
+        "imagenes": "[data-testid=\"image-gallery-card\"] img",
+        "descargas": [
+          {
+            "abrirAntes": "[data-testid=\"deliver-assets-cloud-action-menu-trigger\"]",
+            "boton": ".ant-dropdown:not(.ant-dropdown-hidden) [data-mavis-menu-item-key=\"download\"] > span > div"
+          }
+        ]
+      },
+      "composer": {
+        "selector": "div[data-testid=\"message-textarea\"][contenteditable=\"true\"]",
+        "kind": "contenteditable"
+      },
+      "submit": {
+        "kind": "click",
+        "selector": "[data-testid=\"send-button\"]"
+      },
+      "responseRoot": {
+        "selector": "[data-testid=\"message-list\"]"
+      },
+      "assistantMessage": {
+        "selector": "[data-testid=\"message-item\"]:not(:has([data-testid=\"user-message-bubble\"]))",
+        "pick": "last"
+      },
+      "adjuntos": {
+        "maximo": 20,
+        "rechaza": []
+      },
+      "completion": {
+        "kind": "quiescence",
+        "quiescenceMs": 20000
+      }
+    }
+  }
+}

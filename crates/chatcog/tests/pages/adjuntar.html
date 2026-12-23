@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Autoprueba: adjuntar</title></head>
+<body>
+  <!-- Un compositor sin <input type=file>, como Gemini y Mistral antes de abrir su menú:
+       solo un arrastre soltado encima adjunta. La página informa nombre y tamaño de lo que se soltó. -->
+  <main id="chat"></main>
+  <textarea id="compositor" rows="6" cols="60"></textarea>
+  <p id="adjunto"></p>
+  <script>
+    document.addEventListener("dragover", (e) => e.preventDefault());
+    document.addEventListener("drop", (e) => {
+      e.preventDefault();
+      const f = e.dataTransfer.files[0];
+      document.getElementById("adjunto").textContent = f ? f.name + "|" + f.size : "";
+    });
+  </script>
+</body>
+</html>

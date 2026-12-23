@@ -1,0 +1,17 @@
+[package]
+name = "chatcog-verified"
+description = "The part of ChatCOG that is proved with Verus"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+vstd = "=0.0.0-2026-12-20-0236"
+
+[package.metadata.verus]
+verify = true
+
+[lints]
+workspace = true

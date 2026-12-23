@@ -1,0 +1,93 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per pull request (or per ref on main): a new push cancels the previous one.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # crates/chatcog-verified is proved before anything is built; if it fails, nothing else runs.
+  verus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERUS_URL: https://github.com/verus-lang/verus/releases/download/release/0.2026.12.20.7c69201/verus-0.2026.12.20.7c69201-x86-linux.zip
+      VERUS_SHA256: eadaef1792343e7bb8c220d63411d228d898085f5a66bca79e15754cf443b365
+      # The toolchain this Verus release asks for; rust-toolchain.toml stays as it is.
+      RUSTUP_TOOLCHAIN: 1.100.1-x86_64-unknown-linux-gnu
+      CARGO_TERM_COLOR: never
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: nothing is assumed in the proved crate
+        run: |
+          if grep -rnE 'assume\s*\(|admit\s*\(|external_body|verifier::external|external_fn_specification|assume_specification|exec_allows_no_decreases_clause' crates/chatcog-verified > "$RUNNER_TEMP/assumed.txt"; then
+            while IFS=: read -r f l _; do
+              echo "::error file=$f,line=$l::assume, admit, external_body and the like are not allowed in a proved crate"
+            done < "$RUNNER_TEMP/assumed.txt"
+            exit 1
+          fi
+      - id: cache-verus
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/verus
+          key: verus-${{ env.VERUS_SHA256 }}
+      - name: Verus, the pinned release, checked against its sha256
+        if: steps.cache-verus.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/verus.zip" "$VERUS_URL"
+          echo "$VERUS_SHA256  $RUNNER_TEMP/verus.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/verus.zip" -d "$RUNNER_TEMP/verus"
+          mv "$RUNNER_TEMP/verus/verus-x86-linux" ~/verus
+      - name: the toolchain of Verus
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          echo "$HOME/verus" >> "$GITHUB_PATH"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          prefix-key: verus-${{ env.VERUS_SHA256 }}
+      - name: cargo verus verify
+        run: |
+          echo "::add-matcher::.github/verus-matcher.json"
+          cargo verus verify -p chatcog-verified
+
+  # The engine alone, with plain cargo: its tests, its build for Android and what it may not bring in.
+  linux:
+    needs: verus
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup update stable && rustup target add aarch64-linux-android
+      - name: the engine brings no user interface
+        run: |
+          cargo tree --locked -p chatcog -e normal,build,dev --target all --prefix none > "$RUNNER_TEMP/tree.txt"
+          grep -q '^chatcog ' "$RUNNER_TEMP/tree.txt"
+          if cut -d' ' -f1 "$RUNNER_TEMP/tree.txt" | sort -u | grep -xE '(i-)?slint(-.*)?|typst(-.*)?|winit|egui|iced|bevy' > "$RUNNER_TEMP/extra.txt"; then
+            echo "::error file=crates/chatcog/Cargo.toml::the engine cannot depend on: $(tr '\n' ' ' < "$RUNNER_TEMP/extra.txt")"
+            exit 1
+          fi
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo test --locked --workspace
+      - run: cargo check --locked -p chatcog --target aarch64-linux-android
+
+  # The panels, in real windows with test pages; and the README's example, as a doctest.
+  windows:
+    needs: verus
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup update stable && rustup component add rustfmt clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace

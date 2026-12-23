@@ -1,0 +1,14 @@
+[workspace]
+members = ["crates/chatcog", "crates/chatcog-verified"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/juanfernandezzz/chatcog"
+publish = false
+
+# Verus sets cfg(verus_only) while it verifies crates/chatcog-verified; cargo does not know it.
+[workspace.lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_only)'] }
